@@ -1,0 +1,67 @@
+# API contract settings — confirmed against the web-consumer codebase.
+# Endpoint paths are relative to the base URLs in environments.yaml.
+
+# Custom login API (NOT the OIDC password grant). See src/lib/api/utils/loginApi.ts
+auth:
+  login_path: "Account/api/login"                 # POST, relative to auth_base_url
+  select_tenant_path: "Account/api/login/select-tenant"
+  username_field: "userNameOrEmailAddress"        # request body field for the login id
+  password_field: "password"
+  token_field: "access_token"                     # in the login JSON response
+  tenant_field: "tenant"                           # response: { id, name } | string | null
+  session_field: "session_id"
+  header_name: "Authorization"
+  header_prefix: "Bearer "
+  locale: "en"
+
+# Core API conventions. App endpoints live under {api_base_url}/app (buildServiceUrl('APP')).
+api:
+  app_prefix: "/app"
+
+# AI chat — SSE streaming (POST). See src/lib/api/endpoints/streamingChat.ts
+# NOTE: sending a chat message is a WRITE (creates a conversation, incurs AI cost),
+# so chat scenarios are gated behind YALLE_ALLOW_WRITES.
+ai:
+  chat_path: "/app/global-chat/chat/stream"
+  query_field: "query"
+  conversation_id_field: "conversation_id"        # request: context.conversation_id
+  streaming: true
+  # The AI does NOT create calendar events (no tool/function integration).
+
+# Calendar API. See src/lib/api/endpoints/calendarApi.ts
+calendar:
+  list_path: "/app/calendar/events"               # GET ?startDate&endDate  (READ-ONLY)
+  create_path: "/app/calendar/internal-events"    # POST  (WRITE)
+  update_path: "/app/calendar/internal-events/{id}"  # PUT (WRITE)
+  delete_path: "/app/calendar/internal-events/{id}"  # DELETE (WRITE)
+  # Event fields: title, startDateTime, endDateTime (ISO 8601 UTC), isAllDay, color, ...
+
+timeouts:
+  request_seconds: 30
+  db_poll_seconds: 10
+  db_poll_interval_seconds: 1
+
+db:
+  calendar_table: "calendar_events"     # TODO: confirm if/when DB verification is enabled
+  calendar_key_columns: ["title", "start_time"]
+
+# Browser UI automation (Playwright). Login form selectors confirmed from
+# src/app/auth/login/page.client.tsx
+web:
+  browser: "chromium"
+  headless: true
+  slow_mo_ms: 0
+  nav_timeout_ms: 30000
+  action_timeout_ms: 15000
+  viewport: { width: 1280, height: 800 }
+  login_path: "/auth/login"
+  selectors:
+    login:
+      email: "#email"
+      password: "#password"
+      submit: "button[type='submit']"
+      logged_in_marker: "[data-testid='user-menu']"   # TODO: confirm post-login marker
+    chat:
+      input: "textarea"                                # TODO: refine (ChatInput textarea)
+      send: "button[type='button']"                    # TODO: refine (send button)
+      messages: "[data-message-id]"                    # confirmed: message bubbles

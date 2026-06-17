@@ -1,0 +1,17 @@
+# Expected outcomes for the calendar event flow.
+
+# AI free-text is validated by intent/keywords, NOT exact string match.
+ai_asks_for:
+  - "title"
+  - "date"
+  - "time"
+
+ai_confirms_keywords:
+  - "created"   # any-of: "created" / "scheduled" / "added"
+  - "scheduled"
+  - "added"
+
+# DB row expected after creation (subset match against the actual row).
+db_record:
+  title: "Team Sync"
+  start_time: "2026-07-01 10:00:00"

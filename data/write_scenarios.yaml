@@ -1,0 +1,158 @@
+# Write (CRUD) scenarios with real request bodies (from the web-consumer code).
+# Each: discover prereq ids -> create -> (update) -> delete (cleanup).
+# WRITE operations — gated behind YALLE_ALLOW_WRITES. Never runs on prod.
+# All titles are prefixed "[autotest]" so any stray record is obvious.
+
+scenarios:
+  # ---- Knowledge-base folder: simplest, no parent ----
+  - feature: knowledge-base
+    name: folder-crud
+    create:
+      method: POST
+      path: "/app/knowledge-base/folders"
+      body: { name: "[autotest] KB folder" }
+    update:
+      method: PUT
+      path: "/app/knowledge-base/folders/{id}"
+      body: { name: "[autotest] KB folder (updated)" }
+    delete:
+      method: DELETE
+      path: "/app/knowledge-base/folders/{id}"
+
+  # ---- Pinned item: pin a real existing space ----
+  - feature: pinned
+    name: pin-crud
+    prereqs:
+      - { get: "/app/space/spaces", pick: "items.0.id", as: spaceId }
+    create:
+      method: POST
+      path: "/app/pinned-item"
+      body: { targetType: "Space", targetId: "${spaceId}", url: "/spaces/${spaceId}", displayName: "[autotest] pin" }
+    delete:
+      method: DELETE
+      path: "/app/pinned-item/{id}"
+
+  # ---- Space (top-level) ----
+  - feature: spaces
+    name: space-crud
+    create:
+      method: POST
+      path: "/app/space"
+      body: { name: "[autotest] space", description: "", type: 1 }
+    update:
+      method: PUT
+      path: "/app/space/{id}"
+      body: { name: "[autotest] space (updated)", isSubspace: false }
+    delete:
+      method: DELETE
+      path: "/app/space/{id}"
+
+  # ---- Project (needs a spaceId) ----
+  - feature: projects
+    name: project-crud
+    prereqs:
+      - { get: "/app/space/spaces", pick: "items.0.id", as: spaceId }
+    create:
+      method: POST
+      path: "/app/project"
+      body:
+        projectName: "[autotest] project"
+        description: ""
+        spaceId: "${spaceId}"
+        projectTemplateId: 1
+        isPrivate: false
+    update:
+      method: PUT
+      path: "/app/project/{id}"
+      body: { projectName: "[autotest] project (updated)" }
+    delete:
+      method: DELETE
+      path: "/app/project/{id}"
+
+  # ---- Folder (needs a spaceId) ----
+  - feature: folders
+    name: folder-crud
+    prereqs:
+      - { get: "/app/space/spaces", pick: "items.0.id", as: spaceId }
+    create:
+      method: POST
+      path: "/app/folder"
+      body: { spaceId: "${spaceId}", name: "[autotest] folder" }
+    delete:
+      method: DELETE
+      path: "/app/folder/{id}"
+
+  # ---- Work item / task (needs a projectId) ----
+  - feature: work-items
+    name: task-crud
+    prereqs:
+      - { get: "/app/project/projects", pick: "items.0.id", as: projectId }
+    create:
+      method: POST
+      path: "/app/project-task"
+      body: { workItemTypeId: 3, projectId: "${projectId}", name: "[autotest] task" }
+    update:
+      method: PUT
+      path: "/app/project-task/{id}"
+      body: { name: "[autotest] task (updated)" }
+    delete:
+      method: DELETE
+      path: "/app/project-task/{id}"
+
+  # ---- Project stage (delete uses query params) ----
+  - feature: projects
+    name: stage-crud
+    prereqs:
+      - { get: "/app/project/projects", pick: "items.0.id", as: projectId }
+    create:
+      method: POST
+      path: "/app/project-stage/project-stage"
+      body: { projectId: "${projectId}", stageName: "[autotest] stage", stageColor: null }
+    delete:
+      method: DELETE
+      path: "/app/project-stage/project-stage"
+      params: { ProjectId: "${projectId}", StageId: "${id}" }
+
+  # ---- Team (needs spaceId + creator member) ----
+  - feature: teams
+    name: team-crud
+    prereqs:
+      - { get: "/app/space/spaces", pick: "items.0.id", as: spaceId }
+    create:
+      method: POST
+      path: "/app/team"
+      body:
+        name: "[autotest] team"
+        description: ""
+        role: "Member"
+        spaceId: "${spaceId}"
+        projectId: null
+        teamMembers:
+          - { userId: "${user_id}", userName: "${user_name}", permission: "Teams.Editor", isTeamCreator: true }
+    delete:
+      method: DELETE
+      path: "/app/team/{id}"
+
+  # ---- Compliance rule (enums + spaceId array) ----
+  - feature: compliance
+    name: rule-crud
+    prereqs:
+      - { get: "/app/space/spaces", pick: "items.0.id", as: spaceId }
+    create:
+      method: POST
+      path: "/app/compliance-rule"
+      body:
+        name: "[autotest] rule"
+        description: ""
+        ruleContent: "Automated test rule content."
+        category: "CompanyPolicy"
+        status: "Active"
+        severity: "Low"
+        spaceId: ["${spaceId}"]
+    update:
+      method: PUT
+      path: "/app/compliance-rule/{id}"
+      body: { status: "Inactive" }
+    delete:
+      method: DELETE
+      path: "/app/compliance-rule/{id}"

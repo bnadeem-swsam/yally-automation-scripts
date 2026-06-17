@@ -1,0 +1,114 @@
+# Read-only (GET) API endpoints, feature by feature, extracted from the
+# web-consumer codebase and CALIBRATED against the live backend.
+# Paths are relative to api_base_url (which already ends in /api).
+#
+# Enabled endpoints returned 200 with a valid token and are asserted == 200
+# by tests/live/test_readonly_features.py. These are SAFE on prod (GET only).
+#
+# `disabled` endpoints returned a non-200 (observed shown) during calibration —
+# the path/method/params from the code map need confirming. They are NOT
+# silently dropped: test_known_needs_fix_endpoints keeps them visible.
+
+endpoints:
+  # ---- Calendar ----
+  - { feature: calendar, name: events,            path: "/app/calendar/events", params: {startDate: "2026-06-01", endDate: "2026-06-30"} }
+  - { feature: calendar, name: connections,       path: "/app/calendar/connections" }
+  - { feature: calendar, name: settings,          path: "/app/calendar/settings" }
+  - { feature: calendar, name: meeting-analyses,  path: "/app/meeting-bot/analyses-with-session" }
+
+  # ---- Projects ----
+  - { feature: projects, name: projects,              path: "/app/project/projects" }
+  - { feature: projects, name: user-private-details,  path: "/app/project/user-private-project-details" }
+  - { feature: projects, name: assigned-to-me,        path: "/app/project-task/assigned-to-me" }
+  - { feature: projects, name: my-projects,           path: "/app/project-task/my-projects", disabled: true, observed: 400 }
+
+  # ---- Spaces ----
+  - { feature: spaces, name: spaces,                path: "/app/space/spaces" }
+  - { feature: spaces, name: spaces-dropdown,       path: "/app/space/spaces-drop-down" }
+  - { feature: spaces, name: space-analysis,        path: "/app/space/space-analysis" }
+  - { feature: spaces, name: space-list-analytics,  path: "/app/space/space-list-analytics" }
+  - { feature: spaces, name: accessible-hierarchy,  path: "/app/space/accessible-hierarchy" }
+  - { feature: spaces, name: user-spaces,           path: "/app/space/user", disabled: true, observed: 405 }
+
+  # ---- Teams ----
+  - { feature: teams, name: teams, path: "/app/team" }
+
+  # ---- Documents & Folders ----
+  - { feature: documents, name: documents-for-current-user, path: "/app/document/documents-for-current-user" }
+  - { feature: documents, name: documents,                  path: "/app/document/documents" }
+  - { feature: folders,   name: folders,                    path: "/app/folder", disabled: true, observed: 405 }
+
+  # ---- Notifications ----
+  - { feature: notifications, name: notifications,        path: "/app/notification/notifications" }
+  - { feature: notifications, name: user-preferences,     path: "/app/user-notification-preference/user-notification-preferences" }
+  - { feature: notifications, name: preference-matrix,    path: "/app/notification-preference" }
+  - { feature: notifications, name: recommended-defaults, path: "/app/notification-preference/defaults" }
+
+  # ---- Pinned items ----
+  - { feature: pinned-items, name: my-list, path: "/app/pinned-item/my-list" }
+
+  # ---- Dashboard widgets ----
+  - { feature: dashboard, name: my-widget-catalog,  path: "/app/widgets/my-dashboard-widget-catalog" }
+  - { feature: dashboard, name: my-customizations,  path: "/app/widgets/my-dashboard-widget-customizations" }
+  - { feature: dashboard, name: overview-access,    path: "/app/widgets/overview-access" }
+  - { feature: dashboard, name: executive-overview, path: "/app/widgets/executive-overview" }
+  - { feature: dashboard, name: personal-overview,  path: "/app/widgets/personal-overview" }
+  - { feature: dashboard, name: team-performance,   path: "/app/widgets/team-performance" }
+
+  # ---- KPI ----
+  - { feature: kpi, name: space-options, path: "/app/kpi-calculator/kpi-space-options" }
+
+  # ---- Global search ----
+  - { feature: search, name: suggestions, path: "/app/global-search/suggestions", params: {keyword: "test"} }
+
+  # ---- Lookups ----
+  - { feature: lookup, name: lookups, path: "/app/lookup/lookups" }
+
+  # ---- Knowledge base ----
+  - { feature: knowledge-base, name: space,            path: "/app/knowledge-base/space" }
+  - { feature: knowledge-base, name: folders,          path: "/app/knowledge-base/folders" }
+  - { feature: knowledge-base, name: documents,        path: "/app/knowledge-base/documents" }
+  - { feature: knowledge-base, name: linkable-targets, path: "/app/knowledge-base/linkable-targets" }
+  - { feature: knowledge-base, name: kb-documents,     path: "/app/knowledge-base/knowledge-base-documents", disabled: true, observed: 404 }
+
+  # ---- Chat insights ----
+  - { feature: chat-insights, name: scoped-group-chats, path: "/app/conversations/scoped-group-chats" }
+
+  # ---- Account / profile ----
+  - { feature: account, name: my-profile, path: "/app/user-profile", disabled: true, observed: 405 }
+
+  # ---- Users ----
+  - { feature: users, name: users,             path: "/app/user-info/users" }
+  - { feature: users, name: pages,             path: "/app/page-services/pages" }
+  - { feature: users, name: pages-with-users,  path: "/app/page-services/pages-with-users" }
+  - { feature: users, name: tenant-users,      path: "/app/user-info/tenant-users" }
+  - { feature: users, name: user-statistics,   path: "/app/user-info/user-statistics" }
+  - { feature: users, name: user-options,      path: "/user/users", disabled: true, observed: 404 }
+
+  # ---- Tenant ----
+  - { feature: tenant, name: profile, path: "/app/tenant/profile" }
+
+  # ---- Roles & permissions (paths need confirming) ----
+  - { feature: roles, name: role-permissions-grouped,     path: "/app/permission/role-permissions-grouped", disabled: true, observed: 404 }
+  - { feature: roles, name: all-roles,                    path: "/app/permission/all", disabled: true, observed: 404 }
+  - { feature: roles, name: paged-roles-with-permissions, path: "/app/permission/paged-roles-with-permissions", disabled: true, observed: 404 }
+  - { feature: permissions, name: defined,                path: "/permission/permissions/defined", disabled: true, observed: 404 }
+  - { feature: permissions, name: defined-system,         path: "/user/global-permissions/defined-permissions", disabled: true, observed: 404 }
+
+  # ---- Email ----
+  - { feature: email, name: my-email-accounts, path: "/app/email-account/my-email-accounts" }
+
+  # ---- AI model config ----
+  - { feature: ai-config, name: models,        path: "/app/ai-model-configuration/models" }
+  - { feature: ai-config, name: tenant-config, path: "/app/ai-model-configuration" }
+
+  # ---- Compliance ----
+  - { feature: compliance, name: documents,           path: "/app/compliance-document" }
+  - { feature: compliance, name: rules,               path: "/app/compliance-rule" }
+  - { feature: compliance, name: document-violations, path: "/app/document-violation" }
+  - { feature: compliance, name: overall-score,       path: "/app/compliance-statistics/overall-compliance-score" }
+  - { feature: compliance, name: analysis-summary,    path: "/app/compliance-statistics/compliance-analysis-summary" }
+  - { feature: compliance, name: most-violated-rules, path: "/app/compliance-statistics/most-violated-rules" }
+
+  # ---- Onboarding ----
+  - { feature: onboarding, name: progress, path: "/app/onboarding/progress" }

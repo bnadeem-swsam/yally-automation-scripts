@@ -1,0 +1,11 @@
+# Inputs the test sends to the AI across the multi-turn flow.
+opening_question: "Hi, can you help me manage my calendar?"
+create_request: "Please create a calendar event for me."
+
+# Details the test sends after the AI asks for them.
+event:
+  title: "Team Sync"
+  date: "2026-07-01"
+  time: "10:00"
+  # Combined value as stored in DB (adjust to your schema/format)
+  start_time: "2026-07-01 10:00:00"

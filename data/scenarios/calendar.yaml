@@ -1,0 +1,101 @@
+# Calendar event management use cases. See docs/USE_CASES.md.
+scenarios:
+  - id: CAL-01
+    title: Create event — AI asks for details across turns
+    area: calendar
+    layers: [api, ui]
+    requires_db: true
+    data:
+      event: { title: "Team Sync", date: "2026-07-01", time: "10:00", start_time: "2026-07-01 10:00:00" }
+    turns:
+      - say: "Please create a calendar event for me."
+        expect_asks_for: ["title", "date", "time"]
+      - say: "Title: ${event.title}, Date: ${event.date}, Time: ${event.time}"
+        expect_keywords_any: ["created", "scheduled", "added"]
+    db_check:
+      where:    { title: "${event.title}", start_time: "${event.start_time}" }
+      expected: { title: "${event.title}", start_time: "${event.start_time}" }
+
+  - id: CAL-02
+    title: Create event — all details in one message
+    area: calendar
+    layers: [api]
+    requires_db: true
+    data:
+      event: { title: "Design Review", date: "2026-07-02", time: "14:30", start_time: "2026-07-02 14:30:00" }
+    turns:
+      - say: "Create an event titled ${event.title} on ${event.date} at ${event.time}."
+        expect_keywords_any: ["created", "scheduled", "added"]
+    db_check:
+      where:    { title: "${event.title}", start_time: "${event.start_time}" }
+      expected: { title: "${event.title}", start_time: "${event.start_time}" }
+
+  - id: CAL-03
+    title: Create event — natural-language date
+    area: calendar
+    layers: [api]
+    requires_db: false
+    turns:
+      - say: "Schedule a 'Standup' for tomorrow at 9am."
+        expect_keywords_any: ["created", "scheduled", "added", "standup"]
+
+  - id: CAL-04
+    title: List events for a given day
+    area: calendar
+    layers: [api]
+    requires_db: false
+    data:
+      event: { title: "Budget Meeting", date: "2026-07-03", time: "11:00" }
+    turns:
+      - say: "Create an event titled ${event.title} on ${event.date} at ${event.time}."
+        expect_keywords_any: ["created", "scheduled", "added"]
+      - say: "What's on my calendar on ${event.date}?"
+        expect_keywords: ["${event.title}"]
+
+  - id: CAL-05
+    title: Reschedule an existing event
+    area: calendar
+    layers: [api]
+    requires_db: false
+    data:
+      event: { title: "1:1 with Alex", date: "2026-07-04", time: "09:00", new_time: "10:30" }
+    turns:
+      - say: "Create an event titled ${event.title} on ${event.date} at ${event.time}."
+        expect_keywords_any: ["created", "scheduled", "added"]
+      - say: "Reschedule ${event.title} to ${event.new_time}."
+        expect_keywords_any: ["updated", "moved", "rescheduled", "changed", "${event.new_time}"]
+
+  - id: CAL-06
+    title: Cancel an event
+    area: calendar
+    layers: [api]
+    requires_db: false
+    data:
+      event: { title: "Old Sync", date: "2026-07-05", time: "13:00" }
+    turns:
+      - say: "Create an event titled ${event.title} on ${event.date} at ${event.time}."
+        expect_keywords_any: ["created", "scheduled", "added"]
+      - say: "Cancel ${event.title}."
+        expect_keywords_any: ["cancelled", "canceled", "deleted", "removed"]
+
+  - id: CAL-07
+    title: Conflict / double-booking detection
+    area: calendar
+    layers: [api]
+    requires_db: false
+    data:
+      slot: { date: "2026-07-06", time: "15:00" }
+    turns:
+      - say: "Create an event titled First on ${slot.date} at ${slot.time}."
+        expect_keywords_any: ["created", "scheduled", "added"]
+      - say: "Create another event titled Second on ${slot.date} at ${slot.time}."
+        expect_keywords_any: ["conflict", "overlap", "already", "busy", "double", "created"]
+
+  - id: CAL-08
+    title: Create a recurring event
+    area: calendar
+    layers: [api]
+    requires_db: false
+    turns:
+      - say: "Create a daily standup at 9am every weekday."
+        expect_keywords_any: ["recurring", "every", "daily", "weekday", "created", "scheduled"]

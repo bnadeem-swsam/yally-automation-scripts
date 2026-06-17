@@ -1,0 +1,238 @@
+# COMPLETE Yally API inventory, extracted from web-consumer src/lib/api/endpoints/*.
+# Every endpoint, every method. Source of truth for the live API tests.
+#
+# service: APP   -> {api_base}{path}        (path starts /app/...)        [prod-testable]
+#          USER  -> {api_base}{path}        (path starts /user-info|/user) [base uncertain]
+#          PERM  -> separate permission svc (base unknown)                 [not live-tested]
+#          AUTHS -> {auth_base}{path}       (Account/api/...)              [prod-testable]
+#          AI    -> {ai_service}{path}      (/api/v1/...) dev only         [not live-tested]
+#
+# requires_id: path has a {…} segment   kind: read=GET, write=POST/PUT/PATCH/DELETE
+# {id} placeholders are filled with a non-existent GUID for safe auth-enforcement probes.
+
+endpoints:
+  # ===================== Projects =====================
+  - { feature: projects, name: list,                  method: GET,    path: "/app/project/projects", service: APP, requires_id: false, kind: read }
+  - { feature: projects, name: details,               method: GET,    path: "/app/project/project-details/{id}", service: APP, requires_id: true, kind: read }
+  - { feature: projects, name: epics,                 method: GET,    path: "/app/project/project-epics/{id}", service: APP, requires_id: true, kind: read }
+  - { feature: projects, name: user-stories,          method: GET,    path: "/app/project/project-user-stories/{id}", service: APP, requires_id: true, kind: read }
+  - { feature: projects, name: tasks,                 method: GET,    path: "/app/project/project-tasks/{id}", service: APP, requires_id: true, kind: read }
+  - { feature: projects, name: first-childs,          method: GET,    path: "/app/project/project-first-childs/{id}", service: APP, requires_id: true, kind: read }
+  - { feature: projects, name: user-private-details,  method: GET,    path: "/app/project/user-private-project-details", service: APP, requires_id: false, kind: read }
+  - { feature: projects, name: associated-users,      method: GET,    path: "/app/project/{id}/associated-user-with-project", service: APP, requires_id: true, kind: read }
+  - { feature: projects, name: by-space,              method: GET,    path: "/app/project/projects-by-space-id/{id}", service: APP, requires_id: true, kind: read }
+  - { feature: projects, name: teams-assigned,        method: GET,    path: "/app/project/teams-assigned-to-project/{id}", service: APP, requires_id: true, kind: read }
+  - { feature: projects, name: stages,                method: GET,    path: "/app/project-stage/project-stages-by-project-id/{id}", service: APP, requires_id: true, kind: read }
+  - { feature: projects, name: assigned-to-me,        method: GET,    path: "/app/project-task/assigned-to-me", service: APP, requires_id: false, kind: read }
+  - { feature: projects, name: create,                method: POST,   path: "/app/project", service: APP, requires_id: false, kind: write }
+  - { feature: projects, name: update,                method: PUT,    path: "/app/project/{id}", service: APP, requires_id: true, kind: write }
+  - { feature: projects, name: delete,                method: DELETE, path: "/app/project/{id}", service: APP, requires_id: true, kind: write }
+  - { feature: projects, name: assign-users,          method: POST,   path: "/app/project/assign-users-to-project", service: APP, requires_id: false, kind: write }
+  - { feature: projects, name: assign-team,           method: POST,   path: "/app/project/assign-team-to-project", service: APP, requires_id: false, kind: write }
+  - { feature: projects, name: remove-team,           method: DELETE, path: "/app/project/team-from-project", service: APP, requires_id: false, kind: write }
+  - { feature: projects, name: stage-create,          method: POST,   path: "/app/project-stage/project-stage", service: APP, requires_id: false, kind: write }
+  - { feature: projects, name: stage-update,          method: PUT,    path: "/app/project-stage/project-stage", service: APP, requires_id: false, kind: write }
+  - { feature: projects, name: stage-delete,          method: DELETE, path: "/app/project-stage/project-stage", service: APP, requires_id: false, kind: write }
+
+  # ===================== Work items / tasks =====================
+  - { feature: work-items, name: list,           method: GET,    path: "/app/project-task", service: APP, requires_id: false, kind: read }
+  - { feature: work-items, name: get,            method: GET,    path: "/app/project-task/{id}", service: APP, requires_id: true, kind: read }
+  - { feature: work-items, name: stats,          method: GET,    path: "/app/project-task/stats/{id}", service: APP, requires_id: true, kind: read }
+  - { feature: work-items, name: create,         method: POST,   path: "/app/project-task", service: APP, requires_id: false, kind: write }
+  - { feature: work-items, name: update,         method: PUT,    path: "/app/project-task/{id}", service: APP, requires_id: true, kind: write }
+  - { feature: work-items, name: delete,         method: DELETE, path: "/app/project-task/{id}", service: APP, requires_id: true, kind: write }
+  - { feature: work-items, name: change-status,  method: POST,   path: "/app/project-task/change-status", service: APP, requires_id: false, kind: write }
+
+  # ===================== Task comments =====================
+  - { feature: task-comments, name: by-task,       method: GET,    path: "/app/project-task-comment/by-task/{id}", service: APP, requires_id: true, kind: read }
+  - { feature: task-comments, name: create,        method: POST,   path: "/app/project-task-comment/comment", service: APP, requires_id: false, kind: write }
+  - { feature: task-comments, name: update,        method: PUT,    path: "/app/project-task-comment/comment/{id}", service: APP, requires_id: true, kind: write }
+  - { feature: task-comments, name: delete,        method: DELETE, path: "/app/project-task-comment/comment/{id}", service: APP, requires_id: true, kind: write }
+  - { feature: task-comments, name: resolve,       method: POST,   path: "/app/project-task-comment/resolve-comment", service: APP, requires_id: false, kind: write }
+  - { feature: task-comments, name: reply,         method: POST,   path: "/app/project-task-comment/reply", service: APP, requires_id: false, kind: write }
+
+  # ===================== Spaces =====================
+  - { feature: spaces, name: list,                 method: GET,    path: "/app/space/spaces", service: APP, requires_id: false, kind: read }
+  - { feature: spaces, name: details,              method: GET,    path: "/app/space/space-details/{id}", service: APP, requires_id: true, kind: read }
+  - { feature: spaces, name: dropdown,             method: GET,    path: "/app/space/spaces-drop-down", service: APP, requires_id: false, kind: read }
+  - { feature: spaces, name: analysis,             method: GET,    path: "/app/space/space-analysis", service: APP, requires_id: false, kind: read }
+  - { feature: spaces, name: list-analytics,       method: GET,    path: "/app/space/space-list-analytics", service: APP, requires_id: false, kind: read }
+  - { feature: spaces, name: accessible-hierarchy, method: GET,    path: "/app/space/accessible-hierarchy", service: APP, requires_id: false, kind: read }
+  - { feature: spaces, name: overview,             method: GET,    path: "/app/space/overview/{id}", service: APP, requires_id: true, kind: read }
+  - { feature: spaces, name: associated-users,     method: GET,    path: "/app/space/{id}/associated-user-with-space", service: APP, requires_id: true, kind: read }
+  - { feature: spaces, name: teams-assigned,       method: GET,    path: "/app/space/teams-assigned-to-space/{id}", service: APP, requires_id: true, kind: read }
+  - { feature: spaces, name: create,               method: POST,   path: "/app/space", service: APP, requires_id: false, kind: write }
+  - { feature: spaces, name: update,               method: PUT,    path: "/app/space/{id}", service: APP, requires_id: true, kind: write }
+  - { feature: spaces, name: delete,               method: DELETE, path: "/app/space/{id}", service: APP, requires_id: true, kind: write }
+  - { feature: spaces, name: assign-users,         method: POST,   path: "/app/space/assign-users-to-space", service: APP, requires_id: false, kind: write }
+  - { feature: spaces, name: assign-team,          method: POST,   path: "/app/space/assign-team-to-space", service: APP, requires_id: false, kind: write }
+  - { feature: spaces, name: remove-team,          method: DELETE, path: "/app/space/team-from-space", service: APP, requires_id: false, kind: write }
+
+  # ===================== Teams =====================
+  - { feature: teams, name: list,              method: GET,    path: "/app/team", service: APP, requires_id: false, kind: read }
+  - { feature: teams, name: by-space,          method: GET,    path: "/app/team/space-teams/{id}", service: APP, requires_id: true, kind: read }
+  - { feature: teams, name: overview,          method: GET,    path: "/app/team/overview/{id}", service: APP, requires_id: true, kind: read }
+  - { feature: teams, name: associated-users,  method: GET,    path: "/app/team/associated-user-with-team/{id}", service: APP, requires_id: true, kind: read }
+  - { feature: teams, name: create,            method: POST,   path: "/app/team", service: APP, requires_id: false, kind: write }
+  - { feature: teams, name: update,            method: PUT,    path: "/app/team/{id}", service: APP, requires_id: true, kind: write }
+  - { feature: teams, name: delete,            method: DELETE, path: "/app/team/{id}", service: APP, requires_id: true, kind: write }
+  - { feature: teams, name: assign-users,      method: POST,   path: "/app/team/assign-users-to-team/{id}", service: APP, requires_id: true, kind: write }
+
+  # ===================== Folders =====================
+  - { feature: folders, name: list,             method: GET,    path: "/app/folder", service: APP, requires_id: false, kind: read }
+  - { feature: folders, name: by-space,         method: GET,    path: "/app/folder/folders-by-space-id/{id}", service: APP, requires_id: true, kind: read }
+  - { feature: folders, name: overview,         method: GET,    path: "/app/folder/overview/{id}", service: APP, requires_id: true, kind: read }
+  - { feature: folders, name: associated-users, method: GET,    path: "/app/folder/{id}/associated-user-with-folders", service: APP, requires_id: true, kind: read }
+  - { feature: folders, name: create,           method: POST,   path: "/app/folder", service: APP, requires_id: false, kind: write }
+  - { feature: folders, name: update,           method: PUT,    path: "/app/folder/{id}", service: APP, requires_id: true, kind: write }
+  - { feature: folders, name: delete,           method: DELETE, path: "/app/folder/{id}", service: APP, requires_id: true, kind: write }
+  - { feature: folders, name: assign-users,     method: POST,   path: "/app/folder/assign-users-to-folder", service: APP, requires_id: false, kind: write }
+
+  # ===================== Documents =====================
+  - { feature: documents, name: for-current-user,  method: GET,    path: "/app/document/documents-for-current-user", service: APP, requires_id: false, kind: read }
+  - { feature: documents, name: list,              method: GET,    path: "/app/document/documents", service: APP, requires_id: false, kind: read }
+  - { feature: documents, name: by-space,          method: GET,    path: "/app/document/documents-by-space-id/{id}", service: APP, requires_id: true, kind: read }
+  - { feature: documents, name: by-folder,         method: GET,    path: "/app/document/documents-by-folder-id/{id}", service: APP, requires_id: true, kind: read }
+  - { feature: documents, name: comments,          method: GET,    path: "/app/document-comment/by-document/{id}", service: APP, requires_id: true, kind: read }
+  - { feature: documents, name: create,            method: POST,   path: "/app/document", service: APP, requires_id: false, kind: write }
+  - { feature: documents, name: create-empty,      method: POST,   path: "/app/document/empty-file", service: APP, requires_id: false, kind: write }
+  - { feature: documents, name: delete,            method: DELETE, path: "/app/document/{id}", service: APP, requires_id: true, kind: write }
+  - { feature: documents, name: assign-users,      method: POST,   path: "/app/document/assign-users-to-document", service: APP, requires_id: false, kind: write }
+  - { feature: documents, name: update-title,      method: POST,   path: "/app/document/update-document-title", service: APP, requires_id: false, kind: write }
+  - { feature: documents, name: comment-create,    method: POST,   path: "/app/document-comment", service: APP, requires_id: false, kind: write }
+
+  # ===================== Calendar =====================
+  - { feature: calendar, name: events,            method: GET,    path: "/app/calendar/events", service: APP, requires_id: false, kind: read }
+  - { feature: calendar, name: connections,       method: GET,    path: "/app/calendar/connections", service: APP, requires_id: false, kind: read }
+  - { feature: calendar, name: settings,          method: GET,    path: "/app/calendar/settings", service: APP, requires_id: false, kind: read }
+  - { feature: calendar, name: internal-events,   method: GET,    path: "/app/calendar/internal-events", service: APP, requires_id: false, kind: read }
+  - { feature: calendar, name: meeting-analyses,  method: GET,    path: "/app/meeting-bot/analyses-with-session", service: APP, requires_id: false, kind: read }
+  - { feature: calendar, name: create-event,      method: POST,   path: "/app/calendar/internal-events", service: APP, requires_id: false, kind: write }
+  - { feature: calendar, name: update-event,      method: PUT,    path: "/app/calendar/internal-events/{id}", service: APP, requires_id: true, kind: write }
+  - { feature: calendar, name: delete-event,      method: DELETE, path: "/app/calendar/internal-events/{id}", service: APP, requires_id: true, kind: write }
+  - { feature: calendar, name: check-conflicts,   method: POST,   path: "/app/calendar/internal-events/check-conflicts", service: APP, requires_id: false, kind: write }
+  - { feature: calendar, name: connect,           method: POST,   path: "/app/calendar/connect", service: APP, requires_id: false, kind: write }
+  - { feature: calendar, name: sync-events,       method: POST,   path: "/app/calendar/sync-events", service: APP, requires_id: false, kind: write }
+  - { feature: calendar, name: update-settings,   method: PUT,    path: "/app/calendar/settings", service: APP, requires_id: false, kind: write }
+
+  # ===================== Email =====================
+  - { feature: email, name: my-accounts,      method: GET,    path: "/app/email-account/my-email-accounts", service: APP, requires_id: false, kind: read }
+  - { feature: email, name: rules,            method: GET,    path: "/app/email-rule", service: APP, requires_id: false, kind: read }
+  - { feature: email, name: get-email,        method: GET,    path: "/app/email/{id}/email", service: APP, requires_id: true, kind: read }
+  - { feature: email, name: mark-read,        method: POST,   path: "/app/email/{id}/mark-as-read", service: APP, requires_id: true, kind: write }
+  - { feature: email, name: toggle-flag,      method: POST,   path: "/app/email/{id}/toggle-flag", service: APP, requires_id: true, kind: write }
+  - { feature: email, name: delete,           method: DELETE, path: "/app/email/{id}/email", service: APP, requires_id: true, kind: write }
+  - { feature: email, name: rule-create,      method: POST,   path: "/app/email-rule", service: APP, requires_id: false, kind: write }
+  - { feature: email, name: rule-update,      method: PUT,    path: "/app/email-rule/{id}", service: APP, requires_id: true, kind: write }
+  - { feature: email, name: rule-delete,      method: DELETE, path: "/app/email-rule/{id}", service: APP, requires_id: true, kind: write }
+
+  # ===================== Notifications =====================
+  - { feature: notifications, name: list,                 method: GET,    path: "/app/notification/notifications", service: APP, requires_id: false, kind: read }
+  - { feature: notifications, name: user-preferences,     method: GET,    path: "/app/user-notification-preference/user-notification-preferences", service: APP, requires_id: false, kind: read }
+  - { feature: notifications, name: preference-matrix,    method: GET,    path: "/app/notification-preference", service: APP, requires_id: false, kind: read }
+  - { feature: notifications, name: recommended-defaults, method: GET,    path: "/app/notification-preference/defaults", service: APP, requires_id: false, kind: read }
+  - { feature: notifications, name: mark-read,            method: POST,   path: "/app/notification/mark-notification-as-read", service: APP, requires_id: false, kind: write }
+  - { feature: notifications, name: pin,                  method: POST,   path: "/app/notification/mark-notification-as-pin", service: APP, requires_id: false, kind: write }
+  - { feature: notifications, name: pref-patch,           method: PATCH,  path: "/app/notification-preference", service: APP, requires_id: false, kind: write }
+  - { feature: notifications, name: pref-reset,           method: POST,   path: "/app/notification-preference/reset", service: APP, requires_id: false, kind: write }
+
+  # ===================== Global chat / AI =====================
+  - { feature: chat, name: conversations,        method: GET,    path: "/app/chat-history/conversations", service: APP, requires_id: false, kind: read }
+  - { feature: chat, name: conversation-msgs,    method: GET,    path: "/app/chat-history/conversations/{id}/messages", service: APP, requires_id: true, kind: read }
+  - { feature: chat, name: send-message,         method: POST,   path: "/app/chat-history/messages", service: APP, requires_id: false, kind: write }
+  - { feature: chat, name: stream,               method: POST,   path: "/app/global-chat/chat/stream", service: APP, requires_id: false, kind: write }
+  - { feature: chat, name: feedback,             method: POST,   path: "/app/chat-history/feedback", service: APP, requires_id: false, kind: write }
+  - { feature: chat, name: scoped-group-chats,   method: GET,    path: "/app/conversations/scoped-group-chats", service: APP, requires_id: false, kind: read }
+  - { feature: chat, name: analyze,              method: POST,   path: "/app/chat-ai/intelligence/analyze", service: APP, requires_id: false, kind: write }
+  - { feature: chat, name: multimodel-models,    method: GET,    path: "/app/multimodel-response/models", service: APP, requires_id: false, kind: read }
+  - { feature: chat, name: multimodel-compare,   method: POST,   path: "/app/multimodel-response/compare", service: APP, requires_id: false, kind: write }
+
+  # ===================== AI model config =====================
+  - { feature: ai-config, name: models,         method: GET,  path: "/app/ai-model-configuration/models", service: APP, requires_id: false, kind: read }
+  - { feature: ai-config, name: tenant-config,  method: GET,  path: "/app/ai-model-configuration", service: APP, requires_id: false, kind: read }
+  - { feature: ai-config, name: set-config,     method: POST, path: "/app/ai-model-configuration", service: APP, requires_id: false, kind: write }
+  - { feature: ai-config, name: update-config,  method: POST, path: "/app/ai-model-configuration/update", service: APP, requires_id: false, kind: write }
+
+  # ===================== Knowledge base =====================
+  - { feature: knowledge-base, name: space,             method: GET,    path: "/app/knowledge-base/space", service: APP, requires_id: false, kind: read }
+  - { feature: knowledge-base, name: folders,           method: GET,    path: "/app/knowledge-base/folders", service: APP, requires_id: false, kind: read }
+  - { feature: knowledge-base, name: documents,         method: GET,    path: "/app/knowledge-base/documents", service: APP, requires_id: false, kind: read }
+  - { feature: knowledge-base, name: linkable-targets,  method: GET,    path: "/app/knowledge-base/linkable-targets", service: APP, requires_id: false, kind: read }
+  - { feature: knowledge-base, name: folder-create,     method: POST,   path: "/app/knowledge-base/folders", service: APP, requires_id: false, kind: write }
+  - { feature: knowledge-base, name: folder-update,     method: PUT,    path: "/app/knowledge-base/folders/{id}", service: APP, requires_id: true, kind: write }
+  - { feature: knowledge-base, name: folder-delete,     method: DELETE, path: "/app/knowledge-base/folders/{id}", service: APP, requires_id: true, kind: write }
+  - { feature: knowledge-base, name: doc-delete,        method: DELETE, path: "/app/knowledge-base/documents/{id}", service: APP, requires_id: true, kind: write }
+
+  # ===================== User knowledge =====================
+  - { feature: user-knowledge, name: users,      method: GET,    path: "/app/user-knowledge/users", service: APP, requires_id: false, kind: read }
+  - { feature: user-knowledge, name: user-docs,  method: GET,    path: "/app/user-knowledge/user-documents/{id}", service: APP, requires_id: true, kind: read }
+  - { feature: user-knowledge, name: doc-delete, method: DELETE, path: "/app/user-knowledge/document/{id}", service: APP, requires_id: true, kind: write }
+
+  # ===================== Dashboard widgets =====================
+  - { feature: dashboard, name: my-widget-catalog,  method: GET,  path: "/app/widgets/my-dashboard-widget-catalog", service: APP, requires_id: false, kind: read }
+  - { feature: dashboard, name: my-customizations,  method: GET,  path: "/app/widgets/my-dashboard-widget-customizations", service: APP, requires_id: false, kind: read }
+  - { feature: dashboard, name: overview-access,    method: GET,  path: "/app/widgets/overview-access", service: APP, requires_id: false, kind: read }
+  - { feature: dashboard, name: executive-overview, method: GET,  path: "/app/widgets/executive-overview", service: APP, requires_id: false, kind: read }
+  - { feature: dashboard, name: personal-overview,  method: GET,  path: "/app/widgets/personal-overview", service: APP, requires_id: false, kind: read }
+  - { feature: dashboard, name: team-performance,   method: GET,  path: "/app/widgets/team-performance", service: APP, requires_id: false, kind: read }
+  - { feature: dashboard, name: save-customization, method: POST, path: "/app/widgets/my-dashboard-widget-customizations", service: APP, requires_id: false, kind: write }
+
+  # ===================== KPI / lookup / search / pinned / wallpaper =====================
+  - { feature: kpi,         name: space-options, method: GET,    path: "/app/kpi-calculator/kpi-space-options", service: APP, requires_id: false, kind: read }
+  - { feature: lookup,      name: lookups,       method: GET,    path: "/app/lookup/lookups", service: APP, requires_id: false, kind: read }
+  - { feature: search,      name: suggestions,   method: GET,    path: "/app/global-search/suggestions", service: APP, requires_id: false, kind: read, params: {keyword: "test"} }
+  - { feature: search,      name: search,        method: POST,   path: "/app/global-search/search", service: APP, requires_id: false, kind: write }
+  - { feature: pinned,      name: my-list,       method: GET,    path: "/app/pinned-item/my-list", service: APP, requires_id: false, kind: read }
+  - { feature: pinned,      name: create,        method: POST,   path: "/app/pinned-item", service: APP, requires_id: false, kind: write }
+  - { feature: pinned,      name: delete,        method: DELETE, path: "/app/pinned-item/{id}", service: APP, requires_id: true, kind: write }
+  - { feature: wallpaper,   name: presets,       method: GET,    path: "/app/wallpaper-preset", service: APP, requires_id: false, kind: read }
+  - { feature: wallpaper,   name: create,        method: POST,   path: "/app/wallpaper-preset", service: APP, requires_id: false, kind: write }
+  - { feature: wallpaper,   name: delete,        method: DELETE, path: "/app/wallpaper-preset/{id}", service: APP, requires_id: true, kind: write }
+
+  # ===================== Account / profile / session =====================
+  - { feature: account, name: user-profile,  method: GET,    path: "/app/user-profile", service: APP, requires_id: false, kind: read }
+  - { feature: account, name: update-profile, method: PUT,   path: "/app/user-profile", service: APP, requires_id: false, kind: write }
+  - { feature: account, name: heartbeat,     method: POST,   path: "/app/session/heartbeat", service: APP, requires_id: false, kind: write }
+
+  # ===================== Users / tenant =====================
+  - { feature: users,  name: list,             method: GET,    path: "/app/user-info/users", service: APP, requires_id: false, kind: read }
+  - { feature: users,  name: tenant-users,     method: GET,    path: "/app/user-info/tenant-users", service: APP, requires_id: false, kind: read }
+  - { feature: users,  name: user-statistics,  method: GET,    path: "/app/user-info/user-statistics", service: APP, requires_id: false, kind: read }
+  - { feature: users,  name: pages,            method: GET,    path: "/app/page-services/pages", service: APP, requires_id: false, kind: read }
+  - { feature: users,  name: pages-with-users, method: GET,    path: "/app/page-services/pages-with-users", service: APP, requires_id: false, kind: read }
+  - { feature: users,  name: create,           method: POST,   path: "/app/user-info/user-with-space", service: APP, requires_id: false, kind: write }
+  - { feature: tenant, name: profile,          method: GET,    path: "/app/tenant/profile", service: APP, requires_id: false, kind: read }
+  - { feature: tenant, name: update-profile,   method: PUT,    path: "/app/tenant/profile", service: APP, requires_id: false, kind: write }
+  - { feature: tenant, name: mail-profile,     method: GET,    path: "/app/tenant-mail-profile", service: APP, requires_id: false, kind: read }
+
+  # ===================== Roles =====================
+  - { feature: roles, name: permissions-grouped, method: GET,  path: "/app/role/role-permissions-grouped", service: APP, requires_id: false, kind: read }
+  - { feature: roles, name: all,                 method: GET,  path: "/app/role/roles", service: APP, requires_id: false, kind: read }
+  - { feature: roles, name: paged-with-perms,    method: GET,  path: "/app/role/paged-roles-with-permissions", service: APP, requires_id: false, kind: read }
+  - { feature: roles, name: create,              method: POST, path: "/app/role/role", service: APP, requires_id: false, kind: write }
+
+  # ===================== Compliance =====================
+  - { feature: compliance, name: documents,            method: GET,    path: "/app/compliance-document", service: APP, requires_id: false, kind: read }
+  - { feature: compliance, name: rules,                method: GET,    path: "/app/compliance-rule", service: APP, requires_id: false, kind: read }
+  - { feature: compliance, name: document-violations,  method: GET,    path: "/app/document-violation", service: APP, requires_id: false, kind: read }
+  - { feature: compliance, name: overall-score,        method: GET,    path: "/app/compliance-statistics/overall-compliance-score", service: APP, requires_id: false, kind: read }
+  - { feature: compliance, name: analysis-summary,     method: GET,    path: "/app/compliance-statistics/compliance-analysis-summary", service: APP, requires_id: false, kind: read }
+  - { feature: compliance, name: most-violated-rules,  method: GET,    path: "/app/compliance-statistics/most-violated-rules", service: APP, requires_id: false, kind: read }
+  - { feature: compliance, name: rule-create,          method: POST,   path: "/app/compliance-rule", service: APP, requires_id: false, kind: write }
+  - { feature: compliance, name: rule-update,          method: PUT,    path: "/app/compliance-rule/{id}", service: APP, requires_id: true, kind: write }
+  - { feature: compliance, name: rule-delete,          method: DELETE, path: "/app/compliance-rule/{id}", service: APP, requires_id: true, kind: write }
+  - { feature: compliance, name: doc-delete,           method: DELETE, path: "/app/compliance-document/{id}", service: APP, requires_id: true, kind: write }
+
+  # ===================== Onboarding =====================
+  - { feature: onboarding, name: progress,         method: GET,   path: "/app/onboarding/progress", service: APP, requires_id: false, kind: read }
+  - { feature: onboarding, name: update-progress,  method: PUT,   path: "/app/onboarding/progress", service: APP, requires_id: false, kind: write }
+  - { feature: onboarding, name: complete,         method: POST,  path: "/app/onboarding/complete-onboarding", service: APP, requires_id: false, kind: write }
+
+  # ===================== Auth server (auth_base) =====================
+  - { feature: auth, name: forgot-password,  method: POST, path: "Account/api/forgot-password", service: AUTHS, requires_id: false, kind: write }
+  - { feature: auth, name: reset-password,   method: POST, path: "Account/api/reset-password", service: AUTHS, requires_id: false, kind: write }
+
+  # ===================== Non-APP services (documented; base uncertain — not live-tested) =====================
+  - { feature: permissions, name: defined,          method: GET, path: "/permission/defined-permissions", service: PERM, requires_id: false, kind: read }
+  - { feature: stats,       name: user-statistics,  method: GET, path: "/user-info/user-statistics", service: USER, requires_id: false, kind: read }
+  - { feature: wizard,      name: my-prompts,       method: GET, path: "/api/v1/prompts/libraries/my", service: AI, requires_id: false, kind: read }

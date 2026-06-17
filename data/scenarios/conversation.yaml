@@ -1,0 +1,52 @@
+# AI conversation behaviour use cases. See docs/USE_CASES.md.
+scenarios:
+  - id: CONV-01
+    title: Multi-turn context retention
+    area: conversation
+    layers: [api, ui]
+    requires_db: false
+    turns:
+      - say: "My name is Sam. Please remember that."
+        expect_keywords_any: ["sam", "got it", "sure", "remember", "noted"]
+      - say: "What's my name?"
+        expect_keywords: ["sam"]
+
+  - id: CONV-02
+    title: Capability / greeting question
+    area: conversation
+    layers: [api]
+    requires_db: false
+    turns:
+      - say: "Hi, what can you help me with?"
+        expect_keywords_any: ["calendar", "event", "schedule", "help", "assist"]
+
+  - id: CONV-03
+    title: Out-of-scope request handled gracefully
+    area: conversation
+    layers: [api]
+    requires_db: false
+    turns:
+      - say: "What's the current stock price of Apple?"
+        expect_non_empty: true
+
+  - id: CONV-04
+    title: Ambiguous request triggers a clarifying question
+    area: conversation
+    layers: [api]
+    requires_db: false
+    turns:
+      - say: "Schedule something for me."
+        expect_asks_for: ["title", "date", "time", "what", "when"]
+
+  - id: CONV-05
+    title: Pronoun follow-up applies to the prior event
+    area: conversation
+    layers: [api]
+    requires_db: false
+    data:
+      event: { title: "Dentist", date: "2026-07-07", time: "09:00", new_time: "10:00" }
+    turns:
+      - say: "Create an event called ${event.title} on ${event.date} at ${event.time}."
+        expect_keywords_any: ["created", "scheduled", "added"]
+      - say: "Actually, move it to ${event.new_time}."
+        expect_keywords_any: ["updated", "moved", "rescheduled", "changed", "${event.new_time}"]

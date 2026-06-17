@@ -1,0 +1,22 @@
+# Core test framework
+pytest==8.3.4
+pytest-html==4.1.1
+
+# Browser UI automation
+playwright==1.49.1
+pytest-playwright==0.6.2
+
+# HTTP / API
+requests==2.32.3
+
+# Config
+PyYAML==6.0.2
+python-dotenv==1.0.1
+
+# DB verification (SQLAlchemy core engine)
+SQLAlchemy==2.0.36
+
+# --- Optional DB drivers (install the one matching your database) ---
+# SQL Server:   pyodbc==5.2.0        (also needs unixODBC + MS ODBC driver)
+# PostgreSQL:   psycopg2-binary==2.9.10
+# MySQL:        PyMySQL==1.1.1

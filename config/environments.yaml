@@ -1,0 +1,31 @@
+# Per-environment URLs. Select with YALLE_ENV (default: local).
+# auth_base_url = OIDC authority + custom login API (Account/api/login)
+# api_base_url  = Core API (ASP.NET); app endpoints live under {api_base_url}/app
+# web_base_url  = Next.js site (browser UI; runs on localhost in dev)
+# Secrets (passwords) come from .env — never put real secrets here.
+
+local:
+  auth_base_url: "https://auth.qa.yally.ai/"
+  api_base_url: "https://core.qa.yally.ai/api"
+  web_base_url: "https://localhost:3000"
+  db: { type: "postgresql", host: "localhost", port: 5432, name: "yalle", schema: "public" }
+
+dev:
+  auth_base_url: "https://auth.dev.yally.ai/"
+  api_base_url: "https://core.dev.yally.ai/api"
+  web_base_url: "https://localhost:3000"
+  db: { type: "postgresql", host: "dev-db.yally.ai", port: 5432, name: "yalle", schema: "public" }
+
+qa:
+  auth_base_url: "https://auth.qa.yally.ai/"
+  api_base_url: "https://core.qa.yally.ai/api"
+  web_base_url: "https://localhost:3000"
+  db: { type: "postgresql", host: "qa-db.yally.ai", port: 5432, name: "yalle", schema: "public" }
+
+# NOTE: the provided test account (emaan.fatima@swsam.co.uk, tenant "Swsam")
+# only exists in PRODUCTION. Treat prod as READ-ONLY unless YALLE_ALLOW_WRITES=true.
+prod:
+  auth_base_url: "https://auth.yally.ai/"
+  api_base_url: "https://core.yally.ai/api"
+  web_base_url: "https://app.yally.ai"
+  db: { type: "postgresql", host: "", port: 5432, name: "yalle", schema: "public" }

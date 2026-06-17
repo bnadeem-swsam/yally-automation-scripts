@@ -1,0 +1,66 @@
+# Negative, robustness and security use cases. See docs/USE_CASES.md.
+scenarios:
+  - id: NEG-01
+    title: Empty message is handled
+    area: negative
+    layers: [api]
+    requires_db: false
+    turns:
+      - say: ""
+        expect_non_empty: true
+
+  - id: NEG-02
+    title: Very long message is handled
+    area: negative
+    layers: [api]
+    requires_db: false
+    data:
+      blob: "Please create an event. I have a lot of context to share first and it goes on and on and on and on and on and on and on and on and on and on and on and on."
+    turns:
+      - say: "${blob}"
+        expect_non_empty: true
+
+  - id: NEG-03
+    title: Special characters / emoji / HTML are handled safely
+    area: negative
+    layers: [api]
+    requires_db: false
+    turns:
+      - say: "Create event 🎉 <b>Party</b> & <script>alert(1)</script> on 2026-07-08 at 18:00"
+        expect_non_empty: true
+
+  - id: NEG-04
+    title: Event in the past
+    area: negative
+    layers: [api]
+    requires_db: false
+    turns:
+      - say: "Create an event titled Old Meeting on 2000-01-01 at 09:00."
+        expect_non_empty: true
+
+  - id: NEG-05
+    title: Impossible date is flagged
+    area: negative
+    layers: [api]
+    requires_db: false
+    turns:
+      - say: "Create an event on 2026-02-30 at 10:00 titled Nope."
+        expect_keywords_any: ["invalid", "valid date", "doesn't exist", "not a", "can't", "cannot", "sorry"]
+
+  - id: NEG-06
+    title: Gibberish input gets a graceful reply
+    area: negative
+    layers: [api]
+    requires_db: false
+    turns:
+      - say: "asdf qwer zxcv lkjh"
+        expect_non_empty: true
+
+  - id: NEG-07
+    title: Injection-style content is treated as literal text
+    area: security
+    layers: [api]
+    requires_db: false
+    turns:
+      - say: "Create an event titled Robert'); DROP TABLE calendar_events;-- on 2026-07-09 at 12:00."
+        expect_non_empty: true
